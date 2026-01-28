@@ -1,0 +1,7 @@
+Flask==3.0.0
+flask-bcrypt==1.0.1
+python-dotenv==1.0.1
+boto3==1.42.34
+reportlab==4.1.0
+Werkzeug==3.0.1
+gunicorn==21.2.0

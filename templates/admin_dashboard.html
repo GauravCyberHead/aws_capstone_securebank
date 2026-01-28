@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Bank | Executive Intelligence</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+--bg:#040712;--card:#0c1124;--border:#1e293b;
+--accent:#3b82f6;--success:#00ff88;
+--warning:#f59e0b;--danger:#ff3366;
+--text:#f8fafc;--muted:#64748b;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;margin:0}
+nav{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;border-bottom:1px solid var(--border);background:rgba(12,17,36,.95);position:sticky;top:0;z-index:100}
+nav .brand{font-size:1.6rem;font-weight:900;color:var(--accent)}
+nav .nav-actions a{color:white;margin-left:18px;text-decoration:none;font-size:14px}
+.container{max-width:1500px;margin:auto;padding:35px}
+.btn-manage{background:var(--accent);color:white;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:25px;margin-bottom:35px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;padding:14px;border-bottom:1px solid var(--border)}
+td{padding:14px;font-size:14px;border-bottom:1px solid #161e35}
+.type-deposit{color:var(--success);font-weight:700}
+.type-withdraw{color:var(--danger);font-weight:700}
+.badge{padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800}
+.badge-high{background:rgba(255,51,102,.1);color:var(--danger)}
+.badge-medium{background:rgba(245,158,11,.15);color:var(--warning)}
+.badge-safe{background:rgba(0,255,136,.1);color:var(--success)}
+.charts-grid{display:grid;grid-template-columns:2fr 1fr;gap:25px}
+canvas{margin-top:15px}
+.pulse{height:10px;width:10px;background:var(--success);border-radius:50%;display:inline-block;margin-right:10px;box-shadow:0 0 12px var(--success);animation:pulse 1s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="brand"><i class="fa fa-vault"></i> SecureBank</div>
+  <div class="nav-actions">
+    <a href="/unc">PDF EXPORT</a>
+    <a href="/logout" style="color:var(--danger)">
+      <i class="fa fa-power-off"></i>
+    </a>
+  </div>
+</nav>
+
+<div class="container">
+
+<div class="header-flex" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;">
+<h1>Institutional Intelligence Console</h1>
+<a href="/admin/users" class="btn-manage">
+<i class="fa fa-users-gear"></i> USER MANAGEMENT
+</a>
+</div>
+
+<!-- TRANSACTION LEDGER -->
+<div class="card">
+<h3>GLOBAL TRANSACTION LEDGER</h3>
+
+<table>
+<thead>
+<tr>
+<th>Identity</th>
+<th>Operation</th>
+<th>Amount</th>
+<th>Timestamp</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="txBody">
+<!-- JS injects rows here -->
+</tbody>
+</table>
+</div>
+
+<!-- CHARTS -->
+<div class="charts-grid">
+
+<div class="card">
+<h3><span class="pulse"></span> BANK LIQUIDITY FLOW</h3>
+<p style="font-size:12px;color:var(--muted)">Cumulative reserve movement (live)</p>
+<canvas id="liquidityChart" height="120"></canvas>
+</div>
+
+<div class="card">
+<h3>RISK DISTRIBUTION</h3>
+<canvas id="riskDoughnut"></canvas>
+</div>
+
+</div>
+</div>
+
+<script>
+Chart.defaults.color='#64748b';
+Chart.defaults.font.family='monospace';
+
+const liqChart=new Chart(
+document.getElementById('liquidityChart'),{
+type:'line',
+data:{labels:[],datasets:[{data:[],fill:true}]},
+options:{plugins:{legend:{display:false}}}
+});
+
+const riskChart=new Chart(
+document.getElementById('riskDoughnut'),{
+type:'doughnut',
+data:{labels:['SAFE','WARN','CRITICAL'],datasets:[{data:[0,0,0]}]},
+options:{cutout:'75%'}
+});
+
+async function sync(){
+const res=await fetch("/admin/api/analytics");
+const data=await res.json();
+
+/* Charts */
+liqChart.data.labels=data.liquidity.labels;
+liqChart.data.datasets[0].data=data.liquidity.values;
+liqChart.update();
+
+riskChart.data.datasets[0].data=[
+data.risk.safe,
+data.risk.warning,
+data.risk.critical
+];
+riskChart.update();
+
+/* Transactions */
+const tbody=document.getElementById("txBody");
+tbody.innerHTML="";
+
+data.transactions.forEach(t=>{
+let badge="badge-safe";
+if(t.risk==="high") badge="badge-high";
+else if(t.risk==="medium") badge="badge-medium";
+
+tbody.innerHTML+=`
+<tr>
+<td>${t.email}</td>
+<td class="type-${t.type}">${t.type.toUpperCase()}</td>
+<td>₹${t.amount}</td>
+<td>${t.timestamp}</td>
+<td><span class="badge ${badge}">${t.risk.toUpperCase()}</span></td>
+</tr>`;
+});
+}
+
+sync();
+setInterval(sync,4000);
+</script>
+
+</body>
+</html>

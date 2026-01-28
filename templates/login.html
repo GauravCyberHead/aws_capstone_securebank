@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank | Terminal Access</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-blue: #0a3d62;
+            --accent-blue: #1e90ff;
+            --bg-dark: #020617;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --text-bright: #f8fafc;
+            --text-dim: #94a3b8;
+            --danger: #ff3366;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-bright);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ================= CURSOR GLOW ================= */
+        #cursor-glow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(
+                circle 400px at var(--x, 50%) var(--y, 50%),
+                rgba(30, 144, 255, 0.12),
+                transparent 80%
+            );
+            z-index: 0;
+        }
+
+        /* ================= NAVIGATION ================= */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 5%;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            z-index: 10;
+        }
+
+        nav strong {
+            font-size: 22px;
+            color: var(--accent-blue);
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            color: var(--text-bright);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            margin-left: 24px;
+            opacity: 0.8;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover { opacity: 1; color: var(--accent-blue); }
+
+        /* ================= LOGIN CONTAINER ================= */
+        .auth-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            z-index: 5;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 48px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* High-tech accent line */
+        .login-card::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 100px; height: 2px;
+            background: var(--accent-blue);
+            box-shadow: 0 0 15px var(--accent-blue);
+        }
+
+        h2 {
+            font-size: 32px;
+            margin: 0 0 10px;
+            background: linear-gradient(to bottom, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 14px;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ================= FORM ELEMENTS ================= */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-blue);
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent-blue);
+            background: rgba(30, 144, 255, 0.05);
+            box-shadow: 0 0 20px rgba(30, 144, 255, 0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 144, 255, 0.4);
+            filter: brightness(1.1);
+        }
+
+        /* ================= ERROR HANDLING ================= */
+        .flash {
+            padding: 14px;
+            border-radius: 10px;
+            background: rgba(255, 51, 102, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(255, 51, 102, 0.2);
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .footer-link a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* ================= MOBILE ================= */
+        @media (max-width: 480px) {
+            .login-card { padding: 32px 24px; }
+            h2 { font-size: 26px; }
+            nav .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="cursor-glow"></div>
+
+<nav>
+    <strong><i class="fa fa-vault"></i> SecureBank</strong>
+    <div class="nav-links">
+        <a href="/login">Personal Login</a>
+        <a href="/admin/login">Admin Intelligence</a>
+        <a href="/signup" style="color: var(--accent-blue)">Open Account</a>
+    </div>
+</nav>
+
+<div class="auth-container">
+    <div class="login-card">
+        <h2>Account Login</h2>
+        <p class="subtitle">Secure Authentication Required</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="flash"><i class="fa fa-shield-exclamation"></i> {{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group">
+                <i class="fa fa-user-shield"></i>
+                <input type="email" name="email" placeholder="Enter Email" required>
+            </div>
+
+            <div class="form-group">
+                <i class="fa fa-fingerprint"></i>
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Authorize Access</button>
+        </form>
+
+        <div class="footer-link">
+            No credentials found? <a href="/signup">Request Access</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* ===== CURSOR GLOW EFFECT ===== */
+    const glow = document.getElementById('cursor-glow');
+    if (window.matchMedia("(hover: hover)").matches) {
+        window.addEventListener('mousemove', e => {
+            const x = (e.clientX / window.innerWidth) * 100;
+            const y = (e.clientY / window.innerHeight) * 100;
+            glow.style.setProperty('--x', x + '%');
+            glow.style.setProperty('--y', y + '%');
+        });
+    }
+</script>
+
+</body>
+</html>

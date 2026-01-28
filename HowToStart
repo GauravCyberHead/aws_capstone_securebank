@@ -1,0 +1,17 @@
+
+┌──(root㉿kali12)-[~/dynamodb-local]
+└─# java -Djava.library.path=./DynamoDBLocal_lib \
+     -jar DynamoDBLocal.jar \
+     -sharedDb \
+     -port 8000
+
+
+┌──(venv)─(root㉿kali12)-[~/dynamodb-local/Dev-Project]
+└─# aws dynamodb list-tables --endpoint-url http://localhost:8000
+  
+
+┌──(venv)─(root㉿kali12)-[~/dynamodb-local/Dev-Project]
+└─# source venv/bin/activate
+                                                                                                                                                                      
+┌──(venv)─(root㉿kali12)-[~/dynamodb-local/Dev-Project]
+└─# python3 app.py

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- REQUIRED for mobile scaling -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cloud Bank | User Intelligence Registry</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #040712;
+            --card: #0c1124;
+            --border: #1e293b;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #f8fafc;
+            --text-dim: #64748b;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: rotate(15deg);
+            opacity: 0.05;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 12px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--accent);
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .back-link:hover {
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .registry-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 18px 25px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        td {
+            padding: 18px 25px;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: rgba(59, 130, 246, 0.03);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-disabled {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-disable {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-enable {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .user-email {
+            font-family: Consolas, monospace;
+            color: var(--accent);
+            word-break: break-all;
+        }
+
+        .balance-cell {
+            font-weight: 600;
+        }
+
+        /* =========================
+           MOBILE RESPONSIVE LAYOUT
+           ========================= */
+        @media (max-width: 768px) {
+
+            .container {
+                margin: 20px auto;
+                padding: 0 12px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h2 {
+                font-size: 1.4rem;
+            }
+
+            table,
+            thead,
+            tbody,
+            th,
+            td,
+            tr {
+                display: block;
+                width: 100%;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tr {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                padding: 14px;
+                margin-bottom: 14px;
+            }
+
+            td {
+                padding: 8px 0;
+                border: none;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                font-size: 13px;
+            }
+
+            td::before {
+                content: attr(data-label);
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                color: var(--text-dim);
+                flex-shrink: 0;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>
+            <i class="fa fa-users-viewfinder" style="color: var(--accent);"></i>
+            User Management
+        </h2>
+
+        <a href="/admin/dashboard" class="back-link">
+            <i class="fa fa-arrow-left"></i> Go Back
+        </a>
+    </div>
+
+    <div class="registry-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Account Email</th>
+                    <th>Account Balance</th>
+                    <th>Account Status</th>
+                    <th>Account Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td data-label="Email" class="user-email">
+                        {{ user.email }}
+                    </td>
+
+                    <td data-label="Balance" class="balance-cell">
+                        ₹{{ user.balance }}
+                    </td>
+
+                    <td data-label="Status">
+                        {% if (user.status or 'active') == 'active' %}
+                        <span class="status-badge status-active">
+                            <i class="fa fa-circle-check"></i> ACTIVE
+                        </span>
+                        {% else %}
+                        <span class="status-badge status-disabled">
+                            <i class="fa fa-circle-xmark"></i> SUSPENDED
+                        </span>
+                        {% endif %}
+                    </td>
+
+                    <td data-label="Action">
+                        <a href="/admin/user/toggle/{{ user.email }}"
+                           class="btn {{ 'btn-disable' if (user.status or 'active') == 'active' else 'btn-enable' }}">
+                            <i class="fa {{ 'fa-user-slash' if (user.status or 'active') == 'active' else 'fa-user-check' }}"></i>
+                            &nbsp;
+                            {{ 'Disable Account' if (user.status or 'active') == 'active' else 'Enable Account' }}
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

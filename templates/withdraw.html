@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank | Execute Withdrawal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root{
+            --bg:#040712; --card:#0c1124; --border:#1e293b;
+            --accent:#3b82f6; --success:#00ff88; --danger:#ff3366;
+            --text:#f8fafc; --text-dim:#64748b;
+        }
+
+        *{box-sizing:border-box}
+
+        body{
+            background:var(--bg); color:var(--text);
+            font-family:'Segoe UI',system-ui,sans-serif;
+            margin:0; display:flex; min-height:100vh;
+        }
+
+        /* ================= SIDEBAR (Executive Standard) ================= */
+        nav{
+            width:280px;
+            background:rgba(12,17,36,.9);
+            backdrop-filter:blur(10px);
+            border-right:1px solid var(--border);
+            height:100vh; position:fixed;
+            display:flex; flex-direction:column;
+            padding-top:30px; z-index:100;
+        }
+
+        nav .logo{
+            padding:0 30px 40px;
+            font-size:1.4rem; font-weight:900;
+            display:flex; align-items:center; gap:10px;
+        }
+
+        nav a{
+            color:var(--text-dim); text-decoration:none;
+            padding:16px 30px; display:flex; gap:12px;
+            font-size:14px; transition:.3s;
+            border-left:3px solid transparent;
+        }
+
+        nav a:hover, nav a.active{
+            background:rgba(59,130,246,.08);
+            color:var(--accent); border-left:3px solid var(--accent);
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        .main-content{
+            margin-left:280px;
+            width:calc(100% - 280px);
+            display:flex; flex-direction:column;
+        }
+
+        header{
+            padding:16px 24px;
+            display:flex; justify-content:space-between;
+            align-items:center; border-bottom:1px solid var(--border);
+        }
+
+        .user-tag {
+            font-family: monospace; font-size: 13px;
+            color: var(--text-dim); display: flex;
+            align-items: center; gap: 8px;
+        }
+
+        .logout-btn {
+            color: var(--danger); text-decoration: none;
+            border: 1px solid var(--danger); padding: 6px 14px;
+            border-radius: 6px; font-size: 13px; transition: .3s;
+        }
+
+        .logout-btn:hover { background: var(--danger); color: white; }
+
+        .container{
+            flex:1; display:flex;
+            justify-content:center; align-items:center;
+            padding:40px 20px;
+        }
+
+        /* ================= WITHDRAW CARD ================= */
+        .withdraw-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            width: 100%; max-width: 440px;
+            padding: 45px; border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center; position: relative;
+        }
+
+        .withdraw-card::before {
+            content: ""; position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 40%; height: 2px;
+            background: var(--danger); box-shadow: 0 0 15px var(--danger);
+        }
+
+        .balance-status {
+            background: rgba(255, 51, 102, 0.05);
+            padding: 18px; border-radius: 12px;
+            margin-bottom: 30px; border: 1px solid rgba(255, 51, 102, 0.1);
+        }
+
+        .balance-status small {
+            display: block; font-size: 11px;
+            text-transform: uppercase; letter-spacing: 2px;
+            color: var(--danger); margin-bottom: 8px;
+        }
+
+        .balance-status span {
+            font-family: Consolas, monospace;
+            font-size: 24px; font-weight: bold;
+        }
+
+        /* ================= INPUT GROUP ================= */
+        .input-group {
+            display: flex; align-items: center;
+            background: rgba(4, 7, 18, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 12px; margin-bottom: 30px;
+            overflow: hidden; transition: .3s;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--danger);
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.15);
+        }
+
+        .currency-symbol {
+            padding-left: 20px; font-size: 24px;
+            color: var(--text-dim); font-family: Consolas, monospace;
+        }
+
+        input[type="number"] {
+            flex: 1; background: transparent;
+            border: none; padding: 20px 15px;
+            font-size: 28px; color: var(--text);
+            font-family: Consolas, monospace; outline: none;
+        }
+
+        .btn-max {
+            background: rgba(255, 255, 255, 0.05);
+            border: none; color: var(--accent);
+            font-size: 11px; font-weight: 800;
+            padding: 8px 14px; margin-right: 15px;
+            border-radius: 6px; cursor: pointer;
+            text-transform: uppercase; transition: .3s;
+        }
+
+        .btn-max:hover { background: var(--accent); color: white; }
+
+        #withdraw-btn {
+            width: 100%; background: var(--danger);
+            color: white; border: none;
+            padding: 18px; font-size: 15px;
+            font-weight: 800; border-radius: 12px;
+            cursor: pointer; letter-spacing: 1px;
+            display: flex; justify-content: center;
+            align-items: center; gap: 12px; transition: 0.3s;
+        }
+
+        #withdraw-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 51, 102, 0.3);
+        }
+
+        /* ================= SUCCESS MODAL ================= */
+        #success-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(4, 7, 18, 0.96); backdrop-filter: blur(10px);
+            z-index: 1000; justify-content: center; align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card); border: 1px solid var(--border);
+            padding: 45px; border-radius: 24px;
+            text-align: center; width: 90%; max-width: 400px;
+        }
+
+        .check-icon {
+            width: 70px; height: 70px; border-radius: 50%;
+            background: var(--danger); color: white;
+            display: flex; justify-content: center;
+            align-items: center; font-size: 32px; margin: 0 auto 25px;
+        }
+
+        /* ================= MOBILE ================= */
+        @media(max-width:900px){
+            nav{
+                width:100%; height:auto; flex-direction:row;
+                padding:10px 12px; position:fixed; bottom:0; top:auto;
+                border-right:none; border-top:1px solid var(--border);
+                justify-content:space-around;
+            }
+            nav .logo{ display:none; }
+            nav a{ flex-direction:column; font-size:11px; padding:8px; border:none; }
+            .main-content{ margin-left:0; width:100%; padding-bottom:80px; }
+            header { padding: 15px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">
+        <i class="fa fa-vault" style="color:var(--accent)"></i> SecureBank
+    </div>
+    <a href="/home"><i class="fa fa-th-large"></i><span>Home</span></a>
+    <a href="/transactions"><i class="fa fa-microchip"></i><span>History</span></a>
+    <a href="/fd"><i class="fa fa-vault"></i><span>FD</span></a>
+    <a href="/loan"><i class="fa fa-credit-card"></i><span>Loan</span></a>
+</nav>
+
+<div class="main-content">
+    <header>
+        <div class="user-tag">
+            <i class="fa fa-circle" style="color:var(--success);font-size:8px"></i>
+            ID: {{ user.email }}
+        </div>
+        <a href="/logout" class="logout-btn">Log Out</a>
+    </header>
+
+    <div class="container">
+        <div class="withdraw-card">
+            <i class="fa fa-arrow-up-from-bracket" style="font-size: 40px; color: var(--danger); margin-bottom: 20px;"></i>
+            <h2 style="margin: 0 0 10px;">Debit Liquidity</h2>
+            <p style="color: var(--text-dim); font-size: 14px; margin-bottom: 30px;">Requesting value transfer from secure vault.</p>
+
+            <div class="balance-status">
+                <small>Vault Availability</small>
+                <span>₹{{ user.balance }}</span>
+            </div>
+
+            <form id="withdrawForm">
+                <div class="input-group">
+                    <span class="currency-symbol">₹</span>
+                    <input type="number" id="amount" name="amount" step="0.01"
+                           max="{{ user.balance }}" placeholder="0.00" required>
+                    <button type="button" class="btn-max"
+                            onclick="document.getElementById('amount').value='{{ user.balance }}'">
+                        Max
+                    </button>
+                </div>
+
+                <button type="submit" id="withdraw-btn">
+                    <i class="fa fa-shield-check"></i> Authorize Debit
+                </button>
+            </form>
+
+            <a href="/home" style="display:inline-block; margin-top:25px; color:var(--text-dim); font-size:12px; text-decoration: none;">
+                <i class="fa fa-arrow-left"></i> Return to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div id="success-modal">
+    <div class="modal-content">
+        <div class="check-icon"><i class="fa fa-check"></i></div>
+        <h2 style="font-family: Consolas, monospace; letter-spacing: 2px;">DEBIT_SUCCESS</h2>
+        <p style="color: var(--text-dim); margin-top: 15px;">
+            Protocol complete. Funds released to external account.
+        </p>
+        <button style="background:var(--accent); color:white; border:none; padding:15px; width:100%; border-radius:10px; font-weight:bold; cursor:pointer; margin-top: 30px;"
+            onclick="window.location.href='/home'">
+            Return Home
+        </button>
+    </div>
+</div>
+
+<script>
+    const withdrawForm = document.getElementById('withdrawForm');
+    const modal = document.getElementById('success-modal');
+
+    withdrawForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const amount = document.getElementById('amount').value;
+        const formData = new FormData();
+        formData.append('amount', amount);
+
+        try {
+            const response = await fetch('/withdraw', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                modal.style.display = 'flex';
+            } else {
+                alert("ACCESS_DENIED: Insufficient Vault Liquidity");
+            }
+        } catch {
+            alert("NETWORK_PROTOCOL_ERROR");
+        }
+    });
+</script>
+
+</body>
+</html>
